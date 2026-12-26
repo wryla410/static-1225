@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#131d47">
+<title>Admit one</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23f2b632' d='M2 7h28v6a3 3 0 0 0 0 6v6H2v-6a3 3 0 0 0 0-6z'/%3E%3C/svg%3E">
+<style>
+:root { --navy:#131d47; --night:#080d24; --gold:#f2b632; --stone:#e9e5da; --cx:53%; --cy:55%; }
+* { box-sizing:border-box; margin:0; }
+[hidden] { display:none !important; }
+html, body { height:100%; overflow:hidden; background:var(--night); color:var(--stone); }
+body { font:400 18px/1.45 Optima, Candara, "Noto Sans", "Segoe UI", sans-serif; -webkit-tap-highlight-color:transparent; }
+.house { position:fixed; inset:0; overflow:hidden; }
+.stage { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); overflow:hidden; background:var(--night); }
+.stage img { display:block; width:100%; height:100%; }
+.dark { position:absolute; left:var(--cx); top:var(--cy); width:500%; aspect-ratio:1; margin:-250% 0 0 -250%; will-change:transform,opacity;
+  background:radial-gradient(circle, rgba(8,13,36,0) 0, rgba(8,13,36,0) 6%, rgba(8,13,36,.62) 9.5%, rgba(8,13,36,.95) 13.5%, #080d24 19%); }
+.floor { position:absolute; inset:auto 0 0; height:190px; background:linear-gradient(transparent, rgba(8,13,36,.88)); pointer-events:none; }
+.curtain { position:absolute; top:0; bottom:0; width:50.2%; transition:transform 3.4s cubic-bezier(.6,.02,.2,1);
+  background:
+    linear-gradient(rgba(8,13,36,.55), transparent 22%, transparent 70%, rgba(8,13,36,.6)),
+    repeating-linear-gradient(90deg, #0d1535 0, #1c2a62 1.6vw, #26377a 2.7vw, #18245a 4vw, #0d1535 5.6vw); }
+.curtain.l { left:0; transform-origin:0 50%; } .curtain.r { right:0; transform-origin:100% 50%; }
+.trim { position:absolute; top:0; bottom:0; left:50%; width:5px; background:var(--gold); opacity:0; transition:transform 3.4s cubic-bezier(.6,.02,.2,1), opacity .5s; }
+.open .trim { opacity:1; }
+.trim.l { margin-left:-5px; }
+.open .curtain { transform:scaleX(var(--fold)); }
+.open .trim.l { transform:translateX(calc(var(--travel) * -1)); } .open .trim.r { transform:translateX(var(--travel)); }
+.front { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:30px; padding:32px; text-align:center; transition:opacity .7s, visibility 0s .7s; }
+.open .front { opacity:0; visibility:hidden; }
+.title { width:min(78vw, 430px, 52vh); } .title svg { display:block; width:100%; height:auto; fill:var(--gold); }
+.title svg + svg { margin-top:5%; }
+.by { font-size:21px; }
+.msg { max-width:30ch; }
+button { font:inherit; color:inherit; cursor:pointer; border:0; background:none; }
+button:focus-visible, input:focus-visible { outline:3px solid var(--gold); outline-offset:4px; }
+.start { min-width:210px; min-height:56px; padding:12px 28px; background:var(--gold); color:var(--navy); font-weight:700; font-size:19px; font-variant-numeric:tabular-nums;
+  -webkit-mask:radial-gradient(circle 9px at 0 50%, transparent 98%, #000) 0 0/51% 100% no-repeat, radial-gradient(circle 9px at 100% 50%, transparent 98%, #000) 100% 0/51% 100% no-repeat;
+  mask:radial-gradient(circle 9px at 0 50%, transparent 98%, #000) 0 0/51% 100% no-repeat, radial-gradient(circle 9px at 100% 50%, transparent 98%, #000) 100% 0/51% 100% no-repeat; }
+.start:disabled { background:#8c7a4b; cursor:default; }
+.start:focus-visible { outline:0; text-decoration:underline; text-underline-offset:5px; }
+.controls { position:absolute; left:50%; bottom:calc(18px + env(safe-area-inset-bottom)); width:min(100% - 40px, var(--inner) - 32px, 460px); transform:translateX(-50%); display:flex; align-items:center; gap:14px; opacity:0; visibility:hidden; transition:opacity 1s 2.6s, visibility 0s 2.6s; }
+.open .controls { opacity:1; visibility:visible; }
+.toggle { flex:none; width:48px; height:48px; display:grid; place-items:center; } .toggle svg { width:26px; height:26px; fill:var(--gold); }
+.time { flex:none; min-width:44px; text-align:right; font-variant-numeric:tabular-nums; }
+input[type=range] { -webkit-appearance:none; appearance:none; flex:1; min-width:0; height:44px; background:none; cursor:pointer; }
+input[type=range]::-webkit-slider-runnable-track { height:4px; border-radius:2px; background:linear-gradient(90deg, var(--gold) var(--p,0%), rgba(233,229,218,.4) var(--p,0%)); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:18px; height:18px; margin-top:-7px; border-radius:50%; background:var(--gold); }
+input[type=range]::-moz-range-track { height:4px; border-radius:2px; background:rgba(233,229,218,.4); } input[type=range]::-moz-range-progress { height:4px; background:var(--gold); }
+input[type=range]::-moz-range-thumb { width:18px; height:18px; border:0; border-radius:50%; background:var(--gold); }
+@media (prefers-reduced-motion:reduce) { .curtain, .trim, .front, .controls { transition-duration:.01s; transition-delay:0s; } }
+</style>
+</head>
+<body>
+<main class="house" id="house">
+  <div class="stage" id="stage"><img id="photo" alt="" hidden><div class="dark" id="dark"></div></div>
+  <div class="floor"></div>
+  <div class="curtain l"></div><div class="curtain r"></div><div class="trim l"></div><div class="trim r"></div>
+  <div class="front">
+    <h1 class="title" id="title" hidden></h1>
+    <p class="by" id="by" hidden></p>
+    <p class="msg" id="msg" role="status" hidden></p>
+    <button class="start" id="start" disabled>Loading</button>
+  </div>
+  <div class="controls">
+    <button class="toggle" id="toggle" aria-label="Pause"><svg viewBox="0 0 24 24"><path id="icon" d=""/></svg></button>
+    <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position in the song">
+    <span class="time" id="time">0:00</span>
+  </div>
+</main>
+<audio id="audio" preload="auto" playsinline></audio>
+<script>
+const $ = id => document.getElementById(id);
+const house = $('house'), stage = $('stage'), dark = $('dark'), audio = $('audio'), start = $('start'), seek = $('seek');
+const ICON = { play:'M6 3l15 9-15 9z', pause:'M5 3h5v18H5zM14 3h5v18h-5z', again:'M12 5V1L6 6l6 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z' };
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+let show = null, level = 0, seeking = false, lock = null, cryptoKey = null;
+
+function layout() {
+  const W = innerWidth, H = innerHeight, R = 1125 / 2000;
+  // Phones fill the screen with the photo; wide screens keep it whole, framed by the curtains.
+  const w = W / H < .8 ? Math.max(W, H * R) : H * R;
+  stage.style.width = w + 'px'; stage.style.height = w / R + 'px';
+  // Keep the couple in view when a phone is narrower than the photo.
+  const spare = Math.max(0, w - W) / 2;
+  stage.style.marginLeft = -Math.min(spare, w * .045) + 'px';
+  const gap = Math.max(W * .025, (W - w) / 2);
+  house.style.setProperty('--inner', W - 2 * gap + 'px');
+  house.style.setProperty('--fold', gap / (W / 2));
+  house.style.setProperty('--travel', W / 2 - gap + 'px');
+}
+addEventListener('resize', layout); layout();
+
+const problem = text => { $('msg').textContent = text; $('msg').hidden = false; };
+const fromB64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+async function unlock(name, onProgress) {
+  const res = await fetch(name);
+  if (!res.ok) throw new Error('network');
+  const total = +res.headers.get('content-length') || 0, chunks = [];
+  let got = 0;
+  for (const reader = res.body.getReader();;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value); got += value.length;
+    if (onProgress && total) onProgress(Math.min(99, Math.floor(got / total * 100)));
+  }
+  const data = new Uint8Array(await new Blob(chunks).arrayBuffer());
+  try { return await crypto.subtle.decrypt({ name:'AES-GCM', iv:data.subarray(0, 12) }, cryptoKey, data.subarray(12)); }
+  catch { throw new Error('key'); }
+}
+async function load() {
+  start.hidden = false; start.disabled = true; start.textContent = 'Loading'; $('msg').hidden = true;
+  try {
+    try { cryptoKey = await crypto.subtle.importKey('raw', fromB64(location.hash.slice(1)), 'AES-GCM', false, ['decrypt']); }
+    catch { throw new Error('key'); }
+    if (!show) {
+      show = JSON.parse(new TextDecoder().decode(await unlock('a.bin')));
+      $('title').innerHTML = show.title.map(t => `<svg viewBox="${t.box}" aria-hidden="true"><path d="${t.d}"/></svg>`).join('');
+      $('title').setAttribute('aria-label', show.name); $('title').hidden = false;
+      $('by').textContent = show.by; $('by').hidden = false;
+      $('photo').src = 'data:image/jpeg;base64,' + show.photo; $('photo').alt = show.alt; $('photo').hidden = false;
+      document.title = show.name;
+    }
+    const song = await unlock('b.bin', n => start.textContent = `Loading ${n}%`);
+    audio.src = URL.createObjectURL(new Blob([song], { type:'audio/mp4' }));
+    start.textContent = 'Open the curtain'; start.disabled = false; start.onclick = begin;
+  } catch (e) {
+    if (e.message === 'key') { start.hidden = true; problem('This link is missing its code. Scan the QR code on the ticket to get in.'); }
+    else { problem('The song didn\u2019t load. Check your connection, then try again.'); start.textContent = 'Try again'; start.disabled = false; start.onclick = load; }
+  }
+}
+async function awake(on) {
+  try { if (on) lock = await navigator.wakeLock.request('screen'); else { await lock?.release(); lock = null; } } catch {}
+}
+function begin() {
+  audio.play().then(() => {
+    house.classList.add('open');
+    if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title:show.name, artist:show.artist });
+  }).catch(() => problem('Your phone paused the song. Tap the button once more.'));
+}
+function icon() {
+  const s = audio.ended ? 'again' : audio.paused ? 'play' : 'pause';
+  $('icon').setAttribute('d', ICON[s]);
+  $('toggle').setAttribute('aria-label', { again:'Play it again', play:'Play', pause:'Pause' }[s]);
+}
+$('toggle').onclick = () => audio.paused ? audio.play() : audio.pause();
+for (const e of ['play', 'pause', 'ended']) audio.addEventListener(e, () => { icon(); awake(!audio.paused); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !audio.paused) awake(true); });
+seek.oninput = () => { seeking = true; if (audio.duration) audio.currentTime = seek.value / 1000 * audio.duration; };
+seek.onchange = () => { seeking = false; };
+icon();
+
+// His voice drives the spotlight. It widens as the song goes on, until the last seconds are full daylight.
+function light() {
+  const d = audio.duration || 1, t = audio.currentTime, p = Math.min(1, t / d);
+  if (show) {
+    const now = audio.paused || calm ? .35 : (show.levels[Math.floor(t * 10)] || 0) / 99;
+    level += (now - level) * .09;
+    const dawn = Math.max(0, Math.min(1, (p - .8) / .18));
+    dark.style.transform = `scale(${.8 + level * .3 + p * .9})`;
+    dark.style.opacity = 1 - dawn;
+  }
+  if (!seeking) seek.value = p * 1000;
+  seek.style.setProperty('--p', p * 100 + '%');
+  seek.setAttribute('aria-valuetext', $('time').textContent = `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`);
+  requestAnimationFrame(light);
+}
+light();
+load();
+</script>
+</body>
+</html>
